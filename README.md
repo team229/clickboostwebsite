@@ -1,6 +1,6 @@
 # clickboostmedia.com
 
-Marketing site for ClickBoost Media. Next.js 15 App Router, statically exported and served from Bunny CDN storage. Sveltia CMS runs at `/admin/`; Cloudflare Workers is used only for the GitHub OAuth authenticator.
+Marketing site for ClickBoost Media. Next.js 15 App Router, statically exported and served from Bunny CDN storage. Content is managed in Payload CMS at `https://cms.clickboostmedia.com/admin` (Cloudflare Worker + D1).
 
 ## Stack
 
@@ -11,9 +11,9 @@ Marketing site for ClickBoost Media. Next.js 15 App Router, statically exported 
 | Styling | One global stylesheet (`app/globals.css`), design tokens in `:root` |
 | Fonts | DM Sans + Manrope via `next/font/google` (self-hosted at build) |
 | Output | Static HTML in `out/` — no server runtime |
-| CMS | Sveltia CMS at `/admin/` (GitHub backend, Markdown in `content/blogs/`) |
+| CMS | Payload CMS at `https://cms.clickboostmedia.com/admin` (Cloudflare Worker + D1); content mirrored to `content/` before each build |
 | Hosting | Bunny CDN storage zone `clickboostmediawebsiteprod` (pull zone 6227519), behind Cloudflare DNS/proxy for `www.clickboostmedia.com` |
-| Auth | Sveltia CMS Additions on Cloudflare Workers (`clickboost-cms-additions.team-e26.workers.dev`) — username/password accounts with roles |
+| Auth | Payload users (email + password) with roles; Worker `clickboost-payload-cms` |
 
 ## Structure
 
@@ -28,7 +28,7 @@ app/
   pricing/  case-studies/  about/  contact/
   blogs/  blogs/[slug]/  privacy/  terms/
   sitemap.ts  robots.ts  not-found.tsx
-  admin/ (served from public/admin)   → Sveltia CMS UI + config.yml
+  cms/                       → Payload CMS app (separate Cloudflare Worker)
 content/
   blogs/*.md            blog posts (Markdown + YAML front matter)
   settings.json         business name, phone, email, address, hours, service areas
@@ -51,13 +51,18 @@ public/                 assets, favicon, og-image
 
 ## Editing content
 
-### Through the CMS (no code)
+### Through Payload CMS
 
-Open https://www.clickboostmedia.com/admin/ and sign in with the username and
-password given to you by a CMS admin. Admins add users and choose a role
-(admin, editor or viewer) on the **Administration** page inside the CMS.
-Accounts are managed by Sveltia CMS Additions on Cloudflare Workers, so editors
-do not need a GitHub account.
+Open https://cms.clickboostmedia.com/admin and sign in with the admin email and
+password created during setup. Payload gives detailed control over blog posts,
+services, case studies, pricing plans, comparison tables, FAQs, About-page
+principles, site settings (contact details, service areas, navigation) and
+media, with draft/preview states and roles. Edits trigger a rebuild of the
+public site through the GitHub Actions workflow (via `scripts/sync-payload.mjs`,
+which pulls the CMS content into `content/` before the build).
+
+The old Sveltia CMS has been retired. The Payload app source lives in `cms/`;
+see `cms/README.md` for deployment and credentials.
 
 - **Blog posts** are Markdown files in `content/blogs/<slug>.md`. Create, edit,
   upload a cover image, set related services, or mark a post as a draft. Saving
@@ -115,7 +120,7 @@ Preview is served through the `web` Cloudflare tunnel at
 `https://web.clickboostmedia.com` (127.0.0.1:48173).
 
 **Bunny CDN (primary):** `.github/workflows/deploy-bunny.yml` runs on every
-push to `main` — including a Sveltia CMS save: `npm ci`, `npm run build`, then
+push to `main` — including a Payload CMS save: `npm ci`, CMS content sync, `npm run build`, then
 `scripts/deploy-bunny.mjs` uploads `out/` to storage zone
 `clickboostmediawebsiteprod`, deletes remote files that no longer exist locally,
 and purges pull zone `6227519`. Repository secrets `BUNNY_STORAGE_PASSWORD` and
@@ -163,32 +168,20 @@ bash /work/scripts/bunny/deploy.sh clickboostwebsite --build --delete --purge
 - The contact form posts JSON as `text/plain` to the bythub endpoint to avoid a
   CORS preflight. Keep the honeypot field `_hp`.
 
-## Sveltia CMS notes
+## CMS and caching notes
 
-- `public/admin/index.html` loads a pinned Sveltia CMS build from UNPKG with a
-  subresource-integrity hash. To upgrade, update the version and `integrity`
-  together, then open `/admin/` and confirm the sign-in screen loads with no
-  configuration warnings.
-- `public/admin/config.yml` defines the collections. `robots.txt` disallows
-  `/admin/` and the admin page carries `<meta name="robots" content="noindex">`.
-  Sveltia is served from the same Bunny zone as the site at
-  `https://www.clickboostmedia.com/admin/`. Cloudflare response-header rules on
-  the zone add `X-Robots-Tag: noindex` / `X-Frame-Options: DENY` to `/admin/*`,
-  send `Cache-Control: no-cache` for admin files, and revalidate HTML,
-  `sitemap.xml` and `robots.txt` at the browser so CMS changes appear without a
-  hard refresh. Hashed `_next` assets and images keep Bunny's long cache.
-- Sign-in uses **Sveltia CMS Additions** (`auth_type: additions`), deployed as
-  the Cloudflare Worker `clickboost-cms-additions`
-  (`https://clickboost-cms-additions.team-e26.workers.dev`, Cloudflare account
-  `e26d9a57cdd2fe5cf204b3304b0656d3`, source template from
-  https://github.com/sveltia/sveltia-cms-additions). The Worker holds the
-  `ADMIN_SECRET` secret (also saved in the OpenBot Vault as
-  `SVELTIA_ADDITIONS_ADMIN_SECRET`) and its own Durable Object for users,
-  sessions, entry locks and comments. The first-run wizard creates the service's
-  own GitHub App and the first admin account; the GitHub App must be installed on
-  `team229/clickboostwebsite`. Add or disable editors on the CMS Administration
-  page. The earlier `sveltia-cms-auth` Worker / `ClickBoost CMS Auth` GitHub App
-  is no longer used by the CMS and can be removed once the new sign-in is
-  confirmed.
+- Payload CMS runs at `https://cms.clickboostmedia.com/admin` (Cloudflare
+  Worker `clickboost-payload-cms`, D1 database `clickboost-cms`). Its source is
+  in `cms/`. Sign in with the Payload admin user; manage editors, roles, media
+  and all content there. Media uploads are committed to `public/cms-media/` in
+  this repository so Bunny publishes them at `/cms-media/<file>`.
+- `scripts/sync-payload.mjs` pulls published content from
+  `https://cms.clickboostmedia.com/api` into `content/cms-data.json`,
+  `content/settings.json` and `content/blogs/*.md` before `npm run build`.
+  `CMS_ALLOW_STALE=1` in CI keeps the last committed snapshot if the CMS is
+  briefly unavailable.
+- Cloudflare response-header rules on the zone revalidate HTML, `sitemap.xml`
+  and `robots.txt` at the browser so CMS changes appear without a hard refresh;
+  hashed `_next` assets and images keep Bunny's long cache.
 - Drafts are filtered at build time in `lib/insights.ts` and never appear in
   `out/`, the sitemap or listings until `draft: false`.

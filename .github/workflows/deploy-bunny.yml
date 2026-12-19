@@ -28,6 +28,12 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: Pull content from Payload CMS
+        run: node scripts/sync-payload.mjs
+        env:
+          CMS_API_URL: https://cms.clickboostmedia.com
+          CMS_ALLOW_STALE: "1"
+
       - name: Build static site
         run: npm run build
 

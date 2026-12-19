@@ -1,0 +1,30 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "main": ".open-next/worker.js",
+  "name": "clickboost-payload-cms",
+  "compatibility_date": "2026-02-01",
+  "compatibility_flags": ["nodejs_compat", "global_fetch_strictly_public"],
+  "assets": {
+    "directory": ".open-next/assets",
+    "binding": "ASSETS"
+  },
+  "d1_databases": [
+    {
+      "binding": "D1",
+      "database_id": "1ef5f119-74cf-4f7f-9025-4beea5c767e2",
+      "database_name": "clickboost-cms",
+      "remote": true
+    }
+  ],
+  "services": [
+    {
+      "binding": "WORKER_SELF_REFERENCE",
+      "service": "clickboost-payload-cms"
+    }
+  ],
+  "vars": {
+    "GITHUB_REPO": "team229/clickboostwebsite",
+    "GITHUB_BRANCH": "main"
+  },
+  "observability": { "enabled": true }
+}
