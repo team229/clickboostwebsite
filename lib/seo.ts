@@ -143,18 +143,20 @@ export const articleLd = ({
   description,
   path,
   date,
+  dateModified,
 }: {
   title: string;
   description: string;
   path: string;
   date: string;
+  dateModified?: string;
 }) => ({
   "@type": "Article",
   "@id": `${BASE}${path}#article`,
   headline: title,
   description,
   datePublished: date,
-  dateModified: date,
+  dateModified: dateModified ?? date,
   mainEntityOfPage: { "@id": `${BASE}${path}#webpage` },
   author: { "@type": "Organization", name: site.name, url: `${BASE}/` },
   publisher: { "@id": `${BASE}/#organization` },

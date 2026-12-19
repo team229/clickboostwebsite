@@ -26,6 +26,11 @@ const alts: Record<string, string> = {
   "search-beyond-the-search-bar": "A chrome sphere orbited by vermilion rings",
   "better-website-better-conversations": "Two chat bubbles, one vermilion and one cream",
   "connected-growth": "Ascending steps topped by spheres and a sweeping vermilion ribbon",
+  "2027-growth-plan-lead-signal": "Interlocked vermilion links representing a connected search, website and CRM measurement system",
+};
+
+const insightSrc: Record<string, string> = {
+  "2027-growth-plan-lead-signal": "/assets/services/crm-and-automation.jpg",
 };
 
 export const serviceImg = (slug: string, title: string): Img => ({
@@ -34,6 +39,6 @@ export const serviceImg = (slug: string, title: string): Img => ({
 });
 
 export const insightImg = (slug: string, title: string): Img => ({
-  src: `/assets/insights/${slug}.jpg`,
+  src: insightSrc[slug] ?? `/assets/insights/${slug}.jpg`,
   alt: alts[slug] ?? title,
 });

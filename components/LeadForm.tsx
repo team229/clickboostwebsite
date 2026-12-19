@@ -7,6 +7,14 @@ const ENDPOINT = "https://api-inform.bythub.in/?formId=cJKdh04cEdtFd40aOvUP";
 
 const BUDGETS = ["Under $1,500", "$1,500–$3,500", "$3,500–$7,500", "$7,500+", "Not sure yet"];
 
+type GtagFn = (command: "event", eventName: string, params?: Record<string, string | number | boolean>) => void;
+
+function trackEvent(eventName: string, params: Record<string, string | number | boolean> = {}) {
+  if (typeof window === "undefined") return;
+  const w = window as typeof window & { gtag?: GtagFn };
+  w.gtag?.("event", eventName, params);
+}
+
 type State = "idle" | "sending" | "done" | "error";
 
 export default function LeadForm() {
@@ -74,6 +82,14 @@ export default function LeadForm() {
         body: JSON.stringify(payload),
       });
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      // Count only accepted requests as leads; never send personal details to analytics.
+      trackEvent("generate_lead", {
+        form_name: "contact",
+        service: String(payload.service ?? ""),
+        budget: String(payload.budget ?? ""),
+        country: String(payload.country ?? ""),
+        page_path: window.location.pathname,
+      });
       form.reset();
       setState("done");
     } catch {
