@@ -1,6 +1,6 @@
 # clickboostmedia.com
 
-Marketing site for ClickBoost Media. Next.js 15 App Router, statically exported and served from Bunny CDN storage.
+Marketing site for ClickBoost Media. Next.js 15 App Router, statically exported and deployed to Cloudflare Pages (and mirrored to Bunny CDN storage by the shared deploy script).
 
 ## Stack
 
@@ -11,6 +11,8 @@ Marketing site for ClickBoost Media. Next.js 15 App Router, statically exported 
 | Styling | One global stylesheet (`app/globals.css`), design tokens in `:root` |
 | Fonts | DM Sans + Manrope via `next/font/google` (self-hosted at build) |
 | Output | Static HTML in `out/` — no server runtime |
+| CMS | Sveltia CMS at `/admin/` (GitHub backend, Markdown in `content/blogs/`) |
+| Hosting | Cloudflare Pages project `clickboostwebsite-ui` (auto-builds `main`), Bunny CDN mirror |
 
 ## Structure
 
@@ -25,6 +27,10 @@ app/
   pricing/  case-studies/  about/  contact/
   blogs/  blogs/[slug]/  privacy/  terms/
   sitemap.ts  robots.ts  not-found.tsx
+  admin/ (served from public/admin)   → Sveltia CMS UI + config.yml
+content/
+  blogs/*.md            blog posts (Markdown + YAML front matter)
+  settings.json         business name, phone, email, address, hours, service areas
 components/
   Header.tsx            sticky nav + mobile menu + shared Arrow
   Chrome.tsx            footer + CTA band
@@ -35,7 +41,8 @@ components/
   LeadForm.tsx          contact form (posts to the existing form endpoint)
   JsonLd.tsx            schema renderer
 lib/
-  content.ts            ALL copy, services, plans, case studies, FAQs, articles
+  content.ts            site copy, services, plans, case studies, FAQs (imports settings.json)
+  insights.ts           build-time loader for content/blogs/*.md (Markdown → HTML)
   seo.ts                metadata factory + JSON-LD builders
   images.ts             artwork map and alt text
 public/                 assets, favicon, og-image
@@ -43,10 +50,46 @@ public/                 assets, favicon, og-image
 
 ## Editing content
 
-Almost everything lives in `lib/content.ts` — services, pricing plans, the
-comparison matrix, case studies, articles, principles and FAQs. Change the data,
-not the JSX. Service pages render from `components/ServicePage.tsx`, so one copy
-pattern serves all seven.
+### Through the CMS (no code)
+
+Open `/admin/` on the site (https://www.clickboostmedia.com/admin/ once the
+Cloudflare Pages cutover is live, or https://clickboostwebsite-ui.pages.dev/admin/
+before that). Sign in with a GitHub personal access token that has **Contents:
+read and write** on `team229/clickboostwebsite`.
+
+- **Blog posts** are Markdown files in `content/blogs/<slug>.md`. Create, edit,
+  upload a cover image, set related services, or mark a post as a draft. Saving
+  commits to `main`; Cloudflare Pages rebuilds and publishes automatically.
+  Drafts stay in the repo but are excluded from the build, sitemap and listings.
+- **Site settings** edits `content/settings.json` (brand name, phone, email,
+  address, opening hours, service areas) used across the header, footer,
+  contact page and structured data.
+
+Front matter for a blog post:
+
+```yaml
+title: ...            # required
+category: ...         # shown on cards and in the article sidebar
+excerpt: ...          # card summary, standfirst and meta description
+readTime: 6 min read
+date: 2026-12-19      # YYYY-MM-DD, required
+updated: 2026-12-19   # optional
+image: /assets/insights/example.jpg   # optional; built-in artwork is used when empty
+relatedServices: [ai-seo, ppc]        # optional service slugs
+draft: false
+```
+
+The body uses Markdown with `##` for section headings. Add new posts as files in
+`content/blogs/` — never append them to `lib/content.ts`.
+
+### Other copy
+
+Services, pricing plans, the comparison matrix, case studies, principles and
+FAQs still live in `lib/content.ts`. Change the data, not the JSX. Service pages
+render from `components/ServicePage.tsx`, so one copy pattern serves all seven.
+
+Adding a service still works as before (see below); to link blog posts to it,
+add the new slug to the `relatedServices` options in `public/admin/config.yml`.
 
 Adding a service:
 
@@ -68,7 +111,17 @@ npx serve out          # or: python3 -m http.server 48173 -d out
 Preview is served through the `web` Cloudflare tunnel at
 `https://web.clickboostmedia.com` (127.0.0.1:48173).
 
-Deploy is the shared Bunny script, which reads `.repos.json`
+**Cloudflare Pages (primary):** the `clickboostwebsite-ui` project is connected
+to `team229/clickboostwebsite` (`main`), builds with `npm run build`, and
+publishes `out/`. Every push to `main` — including a CMS save — goes live at
+https://clickboostwebsite-ui.pages.dev/ (and on the custom domain once attached).
+Manual deploy if a Git build is ever skipped:
+
+```bash
+npx wrangler pages deploy out --project-name clickboostwebsite-ui --branch main
+```
+
+**Bunny CDN mirror:** the shared deploy script reads `.repos.json`
 (`deploy.localDir` is `out` for this site):
 
 ```bash
@@ -99,3 +152,21 @@ cd websites
 - `trailingSlash: true` keeps `/page/` style URLs, matching the old site.
 - The contact form posts JSON as `text/plain` to the bythub endpoint to avoid a
   CORS preflight. Keep the honeypot field `_hp`.
+
+## Sveltia CMS notes
+
+- `public/admin/index.html` loads a pinned Sveltia CMS build from UNPKG with a
+  subresource-integrity hash. To upgrade, update the version and `integrity`
+  together, then open `/admin/` and confirm the sign-in screen loads with no
+  configuration warnings.
+- `public/admin/config.yml` defines the collections. `robots.txt` disallows
+  `/admin/`, and `public/_headers` adds `X-Robots-Tag: noindex` plus
+  `X-Frame-Options: DENY` on Cloudflare Pages.
+- Sign-in currently uses a GitHub access token (`auth_methods: [token]`). To add
+  "Sign in with GitHub", register and install a GitHub App (Contents and Pull
+  requests read/write), deploy https://github.com/sveltia/sveltia-cms-auth to
+  Cloudflare Workers with `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and
+  `ALLOWED_DOMAINS`, then set `base_url` in `config.yml` and change
+  `auth_methods` to `[oauth, token]`.
+- Drafts are filtered at build time in `lib/insights.ts` and never appear in
+  `out/`, the sitemap or listings until `draft: false`.

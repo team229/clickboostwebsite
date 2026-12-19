@@ -5,14 +5,15 @@ import Art from "@/components/Art";
 import { CtaBand } from "@/components/Chrome";
 import { JsonLd } from "@/components/JsonLd";
 import { insightImg, pool } from "@/lib/images";
-import { insightServiceSlugs, insights, services } from "@/lib/content";
+import { services } from "@/lib/content";
+import { getInsight, getInsights } from "@/lib/insights";
 import { articleLd, breadcrumbLd, graph, pageMeta, webPageLd, websiteLd } from "@/lib/seo";
 
-export const generateStaticParams = () => insights.map((a) => ({ slug: a.slug }));
+export const generateStaticParams = () => getInsights().map((a) => ({ slug: a.slug }));
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const article = insights.find((a) => a.slug === slug);
+  const article = getInsight(slug);
   if (!article) return {};
   return pageMeta({
     title: { absolute: article.title },
@@ -26,12 +27,12 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
 
 export default async function Article({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const article = insights.find((a) => a.slug === slug);
+  const article = getInsight(slug);
   if (!article) notFound();
 
   const path = `/blogs/${article.slug}/`;
-  const relatedServices = services.filter((s) => (insightServiceSlugs[article.slug] ?? []).includes(s.slug));
-  const moreInsights = insights.filter((a) => a.slug !== article.slug).slice(0, 3);
+  const relatedServices = services.filter((s) => article.relatedServices.includes(s.slug));
+  const moreInsights = getInsights().filter((a) => a.slug !== article.slug).slice(0, 3);
 
   return (
     <main id="main">
@@ -93,14 +94,10 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
             </h1>
             <p className="standfirst">{article.lead}</p>
             <div style={{ margin: "0 0 36px" }}>
-              <Art img={insightImg(article.slug, article.title)} fallback={pool[0]} ratio="16/9" />
+              <Art img={insightImg(article.slug, article.title, article.image)} fallback={pool[0]} ratio="16/9" />
             </div>
-            {article.sections.map((section) => (
-              <section key={section.h}>
-                <h2>{section.h}</h2>
-                <p>{section.p}</p>
-              </section>
-            ))}
+            {/* Markdown body from content/blogs/<slug>.md, rendered at build time */}
+            <div dangerouslySetInnerHTML={{ __html: article.html }} />
             <p className="fine" style={{ borderTop: "1px solid var(--line)", paddingTop: 16 }}>
               Our perspective is educational, not a guarantee of specific marketing results. The right approach depends
               on your business and your audience.
@@ -139,7 +136,7 @@ export default async function Article({ params }: { params: Promise<{ slug: stri
           <div className="cards">
             {moreInsights.map((a, i) => (
               <Link key={a.slug} href={`/blogs/${a.slug}/`} className="card">
-                <Art img={insightImg(a.slug, a.title)} fallback={pool[i % 3]} />
+                <Art img={insightImg(a.slug, a.title, a.image)} fallback={pool[i % 3]} />
                 <h3 style={{ margin: "16px 0 8px", fontSize: 22 }}>{a.title}</h3>
                 <div className="small">
                   {a.cat} · {a.read}

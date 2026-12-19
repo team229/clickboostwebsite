@@ -5,7 +5,8 @@ import Reveal from "@/components/Reveal";
 import { CtaBand } from "@/components/Chrome";
 import { JsonLd } from "@/components/JsonLd";
 import { pool, insightImg } from "@/lib/images";
-import { insights, services } from "@/lib/content";
+import { services } from "@/lib/content";
+import { getInsights } from "@/lib/insights";
 import { breadcrumbLd, graph, organizationLd, pageMeta, webPageLd, websiteLd } from "@/lib/seo";
 
 const title = "Insights";
@@ -19,6 +20,8 @@ export const metadata: Metadata = pageMeta({
 });
 
 export default function Insights() {
+  const insights = getInsights();
+
   return (
     <main id="main">
       <JsonLd
@@ -45,7 +48,7 @@ export default function Insights() {
         {insights.map((a, i) => (
           <Reveal key={a.slug} delay={i * 110}>
             <Link href={`/blogs/${a.slug}/`} className="card">
-              <Art img={insightImg(a.slug, a.title)} fallback={pool[i % 3]} />
+              <Art img={insightImg(a.slug, a.title, a.image)} fallback={pool[i % 3]} />
               <h2>{a.title}</h2>
               <div className="small">
                 {a.cat} · {a.read}

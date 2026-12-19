@@ -6,7 +6,8 @@ import { CtaBand } from "@/components/Chrome";
 import { Arrow } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import { IMG, pool, insightImg } from "@/lib/images";
-import { services, insights, caseStudies } from "@/lib/content";
+import { services, caseStudies } from "@/lib/content";
+import { getInsights } from "@/lib/insights";
 import { graph, organizationLd, websiteLd, webPageLd } from "@/lib/seo";
 import type { Metadata } from "next";
 
@@ -23,6 +24,7 @@ export const metadata: Metadata = {
 };
 
 export default function Home() {
+  const insights = getInsights();
   const featured = services.slice(0, 4);
 
   return (
@@ -210,7 +212,7 @@ export default function Home() {
           {insights.map((a, i) => (
             <Reveal key={a.slug} delay={i * 110}>
               <Link href={`/blogs/${a.slug}/`} className="card">
-                <Art img={insightImg(a.slug, a.title)} fallback={pool[i % 3]} />
+                <Art img={insightImg(a.slug, a.title, a.image)} fallback={pool[i % 3]} />
                 <h3>{a.title}</h3>
                 <div className="small">
                   {a.cat} · {a.read}

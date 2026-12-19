@@ -1,12 +1,14 @@
 import type { MetadataRoute } from "next";
 
 export const dynamic = "force-static";
-import { insights, services, site } from "@/lib/content";
+import { services, site } from "@/lib/content";
+import { getInsights } from "@/lib/insights";
 
 const contentUpdated = new Date("2026-12-19");
 const legalUpdated = new Date("2026-11-16");
 
 export default function sitemap(): MetadataRoute.Sitemap {
+  const insights = getInsights();
   const core: MetadataRoute.Sitemap = [
     { url: `${site.url}/`, lastModified: contentUpdated, changeFrequency: "monthly", priority: 1 },
     { url: `${site.url}/services/`, lastModified: legalUpdated, changeFrequency: "monthly", priority: 0.9 },

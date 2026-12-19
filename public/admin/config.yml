@@ -1,0 +1,150 @@
+# yaml-language-server: $schema=https://unpkg.com/@sveltia/cms/schema/sveltia-cms.json
+# Sveltia CMS configuration for clickboostmedia.com
+#
+# Content lives in the Git repository and is built by Cloudflare Pages on every
+# push to `main`. The CMS is served at https://www.clickboostmedia.com/admin/.
+#
+# Sign-in: token authentication is enabled now. To add "Sign in with GitHub",
+# register a GitHub App, deploy https://github.com/sveltia/sveltia-cms-auth to
+# Cloudflare Workers, then set `base_url` below and use `auth_methods: [oauth, token]`.
+
+site_url: https://www.clickboostmedia.com
+display_url: https://www.clickboostmedia.com
+logo:
+  src: /logo-512.png
+  show_in_header: true
+
+backend:
+  name: github
+  repo: team229/clickboostwebsite
+  branch: main
+  # base_url: https://sveltia-cms-auth.<your-subdomain>.workers.dev
+  auth_methods: [token]
+  commit_messages:
+    create: "content: add {{collection}} entry \"{{slug}}\" [cms]"
+    update: "content: update {{collection}} entry \"{{slug}}\" [cms]"
+    delete: "content: delete {{collection}} entry \"{{slug}}\" [cms]"
+    uploadMedia: "content: upload {{path}} [cms]"
+    deleteMedia: "content: delete {{path}} [cms]"
+
+# Uploaded images are committed to the Next.js public folder and served from /assets/insights/.
+media_folder: public/assets/insights
+public_folder: /assets/insights
+
+collections:
+  - name: blogs
+    label: Blog posts
+    label_singular: Blog post
+    description: >-
+      Posts appear on /blogs/ and the homepage, newest first, and are included
+      in sitemap.xml automatically after the next build.
+    folder: content/blogs
+    extension: md
+    format: yaml-frontmatter
+    create: true
+    delete: true
+    identifier_field: title
+    slug: "{{slug}}"
+    preview_path: "/blogs/{{slug}}/"
+    summary: "{{title}} — {{date | date('YYYY-MM-DD')}}"
+    sortable_fields:
+      fields: [date, updated, title]
+      default: { field: date, direction: descending }
+    view_filters:
+      - label: Drafts (not published)
+        field: draft
+        pattern: true
+      - label: Published
+        field: draft
+        pattern: false
+    view_groups:
+      - label: Category
+        field: category
+      - label: Year
+        field: date
+        pattern: "\\d{4}"
+    fields:
+      - name: title
+        label: Title
+        widget: string
+        hint: Shown as the H1, card title and browser tab title. Keep it specific and under ~65 characters.
+      - name: category
+        label: Category
+        widget: string
+        default: Strategy & Measurement
+        hint: "Shown on cards and the article sidebar, e.g. Strategy & Measurement, Search & Discovery, Design & Experience, Strategy & Growth."
+      - name: excerpt
+        label: Summary
+        widget: text
+        hint: One or two sentences for cards, the article standfirst and the meta description.
+      - name: readTime
+        label: Reading time
+        widget: string
+        default: 5 min read
+      - name: date
+        label: Published date
+        widget: datetime
+        type: date
+      - name: updated
+        label: Last updated (optional)
+        widget: datetime
+        type: date
+        required: false
+      - name: image
+        label: Cover image (optional)
+        widget: image
+        required: false
+        hint: Leave empty to use the built-in artwork for this post. Recommended 1200×675 JPG or WebP.
+      - name: relatedServices
+        label: Related services
+        widget: select
+        multiple: true
+        required: false
+        hint: Adds "Put this into practice" links at the end of the article and lists the post on those service pages.
+        options:
+          - { label: AI SEO optimization, value: ai-seo }
+          - { label: PPC / paid media, value: ppc }
+          - { label: Social media, value: social-media }
+          - { label: Web development, value: web-development }
+          - { label: App development, value: app-development }
+          - { label: CRM development, value: crm-development }
+          - { label: AI automation, value: ai-automation }
+      - name: draft
+        label: Draft (hidden from the website)
+        widget: boolean
+        default: false
+        required: false
+        hint: Turn on to keep an unfinished post out of the build. Switch off and publish to make it live.
+      - name: body
+        label: Article body
+        widget: markdown
+        hint: Start each section with a level-2 heading (##). Keep the "## " prefix in front of every heading.
+
+  - name: settings
+    label: Site settings
+    description: Business details used in the header, footer, contact page and structured data.
+    files:
+      - name: site
+        label: Business details
+        file: content/settings.json
+        fields:
+          - { name: name, label: Brand name, widget: string }
+          - { name: legalName, label: Legal name, widget: string }
+          - { name: url, label: Site URL, widget: string, hint: "Canonical origin, e.g. https://www.clickboostmedia.com" }
+          - { name: phone, label: Phone (display), widget: string }
+          - { name: phoneHref, label: Phone link, widget: string, hint: "tel: URI, e.g. tel:+16193654177" }
+          - { name: email, label: Email, widget: string }
+          - name: address
+            label: Address
+            widget: object
+            fields:
+              - { name: street, label: Street, widget: string }
+              - { name: city, label: City, widget: string }
+              - { name: region, label: State / region, widget: string }
+              - { name: postalCode, label: Postal code, widget: string }
+              - { name: country, label: Country code, widget: string }
+          - { name: hours, label: Opening hours, widget: string }
+          - name: markets
+            label: Service areas
+            widget: list
+            hint: One area per row, e.g. "Birmingham, AL".

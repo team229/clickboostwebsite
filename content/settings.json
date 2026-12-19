@@ -1,0 +1,23 @@
+{
+  "name": "ClickBoostMedia",
+  "legalName": "Clickboost Media",
+  "url": "https://www.clickboostmedia.com",
+  "phone": "+1 (619) 365-4177",
+  "phoneHref": "tel:+16193654177",
+  "email": "info@clickboostmedia.com",
+  "address": {
+    "street": "105 Vulcan Road, Ste 221",
+    "city": "Birmingham",
+    "region": "AL",
+    "postalCode": "35209",
+    "country": "US"
+  },
+  "hours": "Mon–Fri, 9AM–6PM EST",
+  "markets": [
+    "Birmingham, AL",
+    "Columbus, OH",
+    "Cleveland, OH",
+    "Buffalo, NY",
+    "New York City, NY"
+  ]
+}

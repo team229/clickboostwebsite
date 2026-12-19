@@ -38,7 +38,7 @@ export const serviceImg = (slug: string, title: string): Img => ({
   alt: alts[slug] ?? `${title}: brand artwork`,
 });
 
-export const insightImg = (slug: string, title: string): Img => ({
-  src: insightSrc[slug] ?? `/assets/insights/${slug}.jpg`,
+export const insightImg = (slug: string, title: string, image?: string): Img => ({
+  src: image || insightSrc[slug] || `/assets/insights/${slug}.jpg`,
   alt: alts[slug] ?? title,
 });

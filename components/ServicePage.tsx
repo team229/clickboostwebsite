@@ -5,14 +5,15 @@ import { CtaBand } from "@/components/Chrome";
 import { Arrow } from "@/components/Header";
 import { JsonLd } from "@/components/JsonLd";
 import type { Service } from "@/lib/content";
-import { insightServiceSlugs, insights, services } from "@/lib/content";
+import { services } from "@/lib/content";
+import { getInsights } from "@/lib/insights";
 import { IMG, insightImg, pool } from "@/lib/images";
 import { breadcrumbLd, faqLd, graph, organizationLd, serviceLd, webPageLd, websiteLd } from "@/lib/seo";
 
 export default function ServicePage({ service }: { service: Service }) {
   const path = `/${service.slug}/`;
   const related = services.filter((s) => s.slug !== service.slug).slice(0, 3);
-  const relatedInsights = insights.filter((a) => (insightServiceSlugs[a.slug] ?? []).includes(service.slug));
+  const relatedInsights = getInsights().filter((a) => a.relatedServices.includes(service.slug));
 
   return (
     <main id="main">
@@ -200,7 +201,7 @@ export default function ServicePage({ service }: { service: Service }) {
             <div className="cards">
               {relatedInsights.map((a, i) => (
                 <Link key={a.slug} href={`/blogs/${a.slug}/`} className="card">
-                  <Art img={insightImg(a.slug, a.title)} fallback={pool[i % 3]} />
+                  <Art img={insightImg(a.slug, a.title, a.image)} fallback={pool[i % 3]} />
                   <h3 style={{ margin: "16px 0 8px", fontSize: 22 }}>{a.title}</h3>
                   <div className="small">
                     {a.cat} · {a.read}
