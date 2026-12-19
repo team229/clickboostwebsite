@@ -12,7 +12,7 @@ Marketing site for ClickBoost Media. Next.js 15 App Router, statically exported 
 | Fonts | DM Sans + Manrope via `next/font/google` (self-hosted at build) |
 | Output | Static HTML in `out/` — no server runtime |
 | CMS | Sveltia CMS at `/admin/` (GitHub backend, Markdown in `content/blogs/`) |
-| Hosting | Bunny CDN storage zone `clickboostmediawebsiteprod` (pull zone 6227519) |
+| Hosting | Bunny CDN storage zone `clickboostmediawebsiteprod` (pull zone 6227519), behind Cloudflare DNS/proxy for `www.clickboostmedia.com` |
 | Auth | Cloudflare Worker `sveltia-cms-auth` (GitHub App `ClickBoost CMS Auth`) |
 
 ## Structure
@@ -53,11 +53,10 @@ public/                 assets, favicon, og-image
 
 ### Through the CMS (no code)
 
-Open `/admin/` on the site — currently
-https://clickboostmediawebsiteprod.b-cdn.net/admin/ — and choose **Sign in with
-GitHub** (the ClickBoost CMS Auth GitHub App is installed on
-`team229/clickboostwebsite`). Technical users can alternatively sign in with a
-GitHub personal access token that has **Contents: read and write** on the repo.
+Open https://www.clickboostmedia.com/admin/ and choose **Sign in with GitHub**
+(the ClickBoost CMS Auth GitHub App is installed on `team229/clickboostwebsite`).
+Technical users can alternatively sign in with a GitHub personal access token
+that has **Contents: read and write** on the repo.
 
 - **Blog posts** are Markdown files in `content/blogs/<slug>.md`. Create, edit,
   upload a cover image, set related services, or mark a post as a draft. Saving
@@ -171,8 +170,12 @@ bash /work/scripts/bunny/deploy.sh clickboostwebsite --build --delete --purge
   configuration warnings.
 - `public/admin/config.yml` defines the collections. `robots.txt` disallows
   `/admin/` and the admin page carries `<meta name="robots" content="noindex">`.
-  Sveltia is served from the same Bunny zone as the site, so no extra host is
-  needed for `/admin/`.
+  Sveltia is served from the same Bunny zone as the site at
+  `https://www.clickboostmedia.com/admin/`. Cloudflare response-header rules on
+  the zone add `X-Robots-Tag: noindex` / `X-Frame-Options: DENY` to `/admin/*`,
+  send `Cache-Control: no-cache` for admin files, and revalidate HTML,
+  `sitemap.xml` and `robots.txt` at the browser so CMS changes appear without a
+  hard refresh. Hashed `_next` assets and images keep Bunny's long cache.
 - Sign-in uses "Sign in with GitHub" via the ClickBoost CMS Auth GitHub App
   (owner `team229`, installed on `team229/clickboostwebsite`: Contents and Pull
   requests read/write) and the Sveltia CMS Authenticator Worker at
