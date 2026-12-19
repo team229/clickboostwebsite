@@ -13,7 +13,7 @@ Marketing site for ClickBoost Media. Next.js 15 App Router, statically exported 
 | Output | Static HTML in `out/` — no server runtime |
 | CMS | Sveltia CMS at `/admin/` (GitHub backend, Markdown in `content/blogs/`) |
 | Hosting | Bunny CDN storage zone `clickboostmediawebsiteprod` (pull zone 6227519), behind Cloudflare DNS/proxy for `www.clickboostmedia.com` |
-| Auth | Cloudflare Worker `sveltia-cms-auth` (GitHub App `ClickBoost CMS Auth`) |
+| Auth | Sveltia CMS Additions on Cloudflare Workers (`clickboost-cms-additions.team-e26.workers.dev`) — username/password accounts with roles |
 
 ## Structure
 
@@ -53,10 +53,11 @@ public/                 assets, favicon, og-image
 
 ### Through the CMS (no code)
 
-Open https://www.clickboostmedia.com/admin/ and choose **Sign in with GitHub**
-(the ClickBoost CMS Auth GitHub App is installed on `team229/clickboostwebsite`).
-Technical users can alternatively sign in with a GitHub personal access token
-that has **Contents: read and write** on the repo.
+Open https://www.clickboostmedia.com/admin/ and sign in with the username and
+password given to you by a CMS admin. Admins add users and choose a role
+(admin, editor or viewer) on the **Administration** page inside the CMS.
+Accounts are managed by Sveltia CMS Additions on Cloudflare Workers, so editors
+do not need a GitHub account.
 
 - **Blog posts** are Markdown files in `content/blogs/<slug>.md`. Create, edit,
   upload a cover image, set related services, or mark a post as a draft. Saving
@@ -176,14 +177,18 @@ bash /work/scripts/bunny/deploy.sh clickboostwebsite --build --delete --purge
   send `Cache-Control: no-cache` for admin files, and revalidate HTML,
   `sitemap.xml` and `robots.txt` at the browser so CMS changes appear without a
   hard refresh. Hashed `_next` assets and images keep Bunny's long cache.
-- Sign-in uses "Sign in with GitHub" via the ClickBoost CMS Auth GitHub App
-  (owner `team229`, installed on `team229/clickboostwebsite`: Contents and Pull
-  requests read/write) and the Sveltia CMS Authenticator Worker at
-  `https://sveltia-cms-auth.team-e26.workers.dev` (Cloudflare account
-  `e26d9a57cdd2fe5cf204b3304b0656d3`). Worker secrets: `GITHUB_CLIENT_ID`,
-  `GITHUB_CLIENT_SECRET`, `ALLOWED_DOMAINS` (`www.clickboostmedia.com,
-  clickboostmedia.com, clickboostmediawebsiteprod.b-cdn.net,
-  cache.clickboostmedia.com, localhost, cms.netlify.com`). Token sign-in
-  (`auth_methods: [oauth, token]`) remains available for technical users.
+- Sign-in uses **Sveltia CMS Additions** (`auth_type: additions`), deployed as
+  the Cloudflare Worker `clickboost-cms-additions`
+  (`https://clickboost-cms-additions.team-e26.workers.dev`, Cloudflare account
+  `e26d9a57cdd2fe5cf204b3304b0656d3`, source template from
+  https://github.com/sveltia/sveltia-cms-additions). The Worker holds the
+  `ADMIN_SECRET` secret (also saved in the OpenBot Vault as
+  `SVELTIA_ADDITIONS_ADMIN_SECRET`) and its own Durable Object for users,
+  sessions, entry locks and comments. The first-run wizard creates the service's
+  own GitHub App and the first admin account; the GitHub App must be installed on
+  `team229/clickboostwebsite`. Add or disable editors on the CMS Administration
+  page. The earlier `sveltia-cms-auth` Worker / `ClickBoost CMS Auth` GitHub App
+  is no longer used by the CMS and can be removed once the new sign-in is
+  confirmed.
 - Drafts are filtered at build time in `lib/insights.ts` and never appear in
   `out/`, the sitemap or listings until `draft: false`.

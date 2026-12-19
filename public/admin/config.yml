@@ -4,10 +4,10 @@
 # Content lives in the Git repository and is built by Cloudflare Pages on every
 # push to `main`. The CMS is served at https://www.clickboostmedia.com/admin/.
 #
-# Sign-in: "Sign in with GitHub" uses the ClickBoost CMS Auth GitHub App
-# (owner: team229; installed on team229/clickboostwebsite) through the
-# Sveltia CMS Authenticator deployed on Cloudflare Workers at `base_url`.
-# Token sign-in remains available for technical users with a fine-grained PAT.
+# Sign-in: Sveltia CMS Additions runs on Cloudflare Workers and manages CMS
+# users. Editors sign in with a username and password created in the CMS
+# Administration page; no GitHub account is needed. The service connects to
+# GitHub with its own GitHub App created during the first-run setup wizard.
 
 site_url: https://www.clickboostmedia.com
 display_url: https://www.clickboostmedia.com
@@ -19,8 +19,8 @@ backend:
   name: github
   repo: team229/clickboostwebsite
   branch: main
-  base_url: https://sveltia-cms-auth.team-e26.workers.dev
-  auth_methods: [oauth, token]
+  auth_type: additions
+  base_url: https://clickboost-cms-additions.team-e26.workers.dev
   commit_messages:
     create: "content: add {{collection}} entry \"{{slug}}\" [cms]"
     update: "content: update {{collection}} entry \"{{slug}}\" [cms]"
