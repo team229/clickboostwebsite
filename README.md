@@ -1,6 +1,6 @@
 # clickboostmedia.com
 
-Marketing site for ClickBoost Media. Next.js 15 App Router, statically exported and deployed to Cloudflare Pages (and mirrored to Bunny CDN storage by the shared deploy script).
+Marketing site for ClickBoost Media. Next.js 15 App Router, statically exported and served from Bunny CDN storage. Sveltia CMS runs at `/admin/`; Cloudflare Workers is used only for the GitHub OAuth authenticator.
 
 ## Stack
 
@@ -12,7 +12,8 @@ Marketing site for ClickBoost Media. Next.js 15 App Router, statically exported 
 | Fonts | DM Sans + Manrope via `next/font/google` (self-hosted at build) |
 | Output | Static HTML in `out/` — no server runtime |
 | CMS | Sveltia CMS at `/admin/` (GitHub backend, Markdown in `content/blogs/`) |
-| Hosting | Cloudflare Pages project `clickboostwebsite-ui` (auto-builds `main`), Bunny CDN mirror |
+| Hosting | Bunny CDN storage zone `clickboostmediawebsiteprod` (pull zone 6227519) |
+| Auth | Cloudflare Worker `sveltia-cms-auth` (GitHub App `ClickBoost CMS Auth`) |
 
 ## Structure
 
@@ -52,15 +53,17 @@ public/                 assets, favicon, og-image
 
 ### Through the CMS (no code)
 
-Open `/admin/` on the site (https://www.clickboostmedia.com/admin/ once the
-Cloudflare Pages cutover is live, or https://clickboostwebsite-ui.pages.dev/admin/
-before that). Sign in with a GitHub personal access token that has **Contents:
-read and write** on `team229/clickboostwebsite`.
+Open `/admin/` on the site — currently
+https://clickboostmediawebsiteprod.b-cdn.net/admin/ — and choose **Sign in with
+GitHub** (the ClickBoost CMS Auth GitHub App is installed on
+`team229/clickboostwebsite`). Technical users can alternatively sign in with a
+GitHub personal access token that has **Contents: read and write** on the repo.
 
 - **Blog posts** are Markdown files in `content/blogs/<slug>.md`. Create, edit,
   upload a cover image, set related services, or mark a post as a draft. Saving
-  commits to `main`; Cloudflare Pages rebuilds and publishes automatically.
-  Drafts stay in the repo but are excluded from the build, sitemap and listings.
+  commits to `main`; the GitHub Actions deploy workflow rebuilds and publishes
+  `out/` to Bunny CDN automatically (about 1–2 minutes). Drafts stay in the repo
+  but are excluded from the build, sitemap and listings.
 - **Site settings** edits `content/settings.json` (brand name, phone, email,
   address, opening hours, service areas) used across the header, footer,
   contact page and structured data.
@@ -111,22 +114,29 @@ npx serve out          # or: python3 -m http.server 48173 -d out
 Preview is served through the `web` Cloudflare tunnel at
 `https://web.clickboostmedia.com` (127.0.0.1:48173).
 
-**Cloudflare Pages (primary):** the `clickboostwebsite-ui` project is connected
-to `team229/clickboostwebsite` (`main`), builds with `npm run build`, and
-publishes `out/`. Every push to `main` — including a CMS save — goes live at
-https://clickboostwebsite-ui.pages.dev/ (and on the custom domain once attached).
-Manual deploy if a Git build is ever skipped:
+**Bunny CDN (primary):** `.github/workflows/deploy-bunny.yml` runs on every
+push to `main` — including a Sveltia CMS save: `npm ci`, `npm run build`, then
+`scripts/deploy-bunny.mjs` uploads `out/` to storage zone
+`clickboostmediawebsiteprod`, deletes remote files that no longer exist locally,
+and purges pull zone `6227519`. Repository secrets `BUNNY_STORAGE_PASSWORD` and
+`BUNNY_API_KEY` hold the credentials; the zone name, endpoint and pull zone id
+are plain values in the workflow.
+
+Manual deploy (same steps as CI):
 
 ```bash
-npx wrangler pages deploy out --project-name clickboostwebsite-ui --branch main
+npm run build
+BUNNY_STORAGE_ZONE=clickboostmediawebsiteprod \
+BUNNY_PULL_ZONE_ID=6227519 \
+BUNNY_STORAGE_PASSWORD=... BUNNY_API_KEY=... \
+node scripts/deploy-bunny.mjs
 ```
 
-**Bunny CDN mirror:** the shared deploy script reads `.repos.json`
-(`deploy.localDir` is `out` for this site):
+The shared Bunny script also still works when run from the `/work` root (it
+reads `.repos.json`, where `deploy.localDir` is `out` for this site):
 
 ```bash
-cd websites
-./scripts/bunny/deploy.sh clickboostwebsite --build --delete --purge
+bash /work/scripts/bunny/deploy.sh clickboostwebsite --build --delete --purge
 ```
 
 `--delete` mirrors the zone, so removed pages actually disappear from the CDN.
@@ -160,13 +170,17 @@ cd websites
   together, then open `/admin/` and confirm the sign-in screen loads with no
   configuration warnings.
 - `public/admin/config.yml` defines the collections. `robots.txt` disallows
-  `/admin/`, and `public/_headers` adds `X-Robots-Tag: noindex` plus
-  `X-Frame-Options: DENY` on Cloudflare Pages.
-- Sign-in currently uses a GitHub access token (`auth_methods: [token]`). To add
-  "Sign in with GitHub", register and install a GitHub App (Contents and Pull
-  requests read/write), deploy https://github.com/sveltia/sveltia-cms-auth to
-  Cloudflare Workers with `GITHUB_CLIENT_ID`, `GITHUB_CLIENT_SECRET`, and
-  `ALLOWED_DOMAINS`, then set `base_url` in `config.yml` and change
-  `auth_methods` to `[oauth, token]`.
+  `/admin/` and the admin page carries `<meta name="robots" content="noindex">`.
+  Sveltia is served from the same Bunny zone as the site, so no extra host is
+  needed for `/admin/`.
+- Sign-in uses "Sign in with GitHub" via the ClickBoost CMS Auth GitHub App
+  (owner `team229`, installed on `team229/clickboostwebsite`: Contents and Pull
+  requests read/write) and the Sveltia CMS Authenticator Worker at
+  `https://sveltia-cms-auth.team-e26.workers.dev` (Cloudflare account
+  `e26d9a57cdd2fe5cf204b3304b0656d3`). Worker secrets: `GITHUB_CLIENT_ID`,
+  `GITHUB_CLIENT_SECRET`, `ALLOWED_DOMAINS` (`www.clickboostmedia.com,
+  clickboostmedia.com, clickboostmediawebsiteprod.b-cdn.net,
+  cache.clickboostmedia.com, localhost, cms.netlify.com`). Token sign-in
+  (`auth_methods: [oauth, token]`) remains available for technical users.
 - Drafts are filtered at build time in `lib/insights.ts` and never appear in
   `out/`, the sitemap or listings until `draft: false`.

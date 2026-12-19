@@ -15,6 +15,8 @@ Repo-specific notes for OpenBot/OpenCode agents working on clickboostmedia.com.
 ## Build and deploy
 
 - `npm run build` → `out/` (25 static pages). Fix any TypeScript/build error before publishing.
-- Cloudflare Pages project `clickboostwebsite-ui` is connected to `main` on `team229/clickboostwebsite` and auto-deploys every push to `main` (build: `npm run build`, output: `out`). Check `https://clickboostwebsite-ui.pages.dev/` after pushing.
-- The ClickBoost daily routine also mirrors `out/` to Bunny CDN; keep both in sync when deploying manually.
-- `/admin/` must stay out of search indexes (`robots.txt`, `public/_headers`, meta robots) and must never contain credentials beyond public config.
+- Hosting is **Bunny CDN only**: storage zone `clickboostmediawebsiteprod`, pull zone `6227519`, served at `https://clickboostmediawebsiteprod.b-cdn.net/`. Do not deploy the site to Cloudflare Pages.
+- GitHub Actions workflow `.github/workflows/deploy-bunny.yml` builds and deploys to Bunny automatically on every push to `main` (including Sveltia CMS saves): `npm ci`, `npm run build`, `node scripts/deploy-bunny.mjs` (uploads `out/`, deletes remote orphans, purges the pull zone). Repository secrets: `BUNNY_STORAGE_PASSWORD`, `BUNNY_API_KEY`.
+- Manual deploy alternative: `bash /work/scripts/bunny/deploy.sh clickboostwebsite --build --delete --purge` from `/work` (root-only orphan cleanup; prefer the GitHub workflow or `scripts/deploy-bunny.mjs` for full mirroring).
+- `/admin/` is served from the same Bunny zone and authenticated through the Cloudflare Worker `sveltia-cms-auth` (GitHub App `ClickBoost CMS Auth`). Cloudflare is used only for that OAuth worker/API, not for hosting.
+- `/admin/` must stay out of search indexes (`robots.txt`, meta robots) and must never contain credentials beyond public config.

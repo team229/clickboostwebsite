@@ -1,5 +1,0 @@
-/admin/*
-  X-Robots-Tag: noindex, nofollow
-  X-Frame-Options: DENY
-  X-Content-Type-Options: nosniff
-  Cache-Control: no-cache

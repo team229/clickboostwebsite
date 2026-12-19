@@ -1,0 +1,41 @@
+name: Deploy to Bunny CDN
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+concurrency:
+  group: bunny-deploy-main
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Build static site
+        run: npm run build
+
+      - name: Sync out/ to Bunny Storage and purge pull zone
+        run: node scripts/deploy-bunny.mjs
+        env:
+          BUNNY_STORAGE_ZONE: clickboostmediawebsiteprod
+          BUNNY_STORAGE_ENDPOINT: storage.bunnycdn.com
+          BUNNY_PULL_ZONE_ID: "6227519"
+          BUNNY_STORAGE_PASSWORD: ${{ secrets.BUNNY_STORAGE_PASSWORD }}
+          BUNNY_API_KEY: ${{ secrets.BUNNY_API_KEY }}
