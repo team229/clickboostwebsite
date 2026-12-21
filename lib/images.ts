@@ -27,10 +27,12 @@ const alts: Record<string, string> = {
   "better-website-better-conversations": "Two chat bubbles, one vermilion and one cream",
   "connected-growth": "Ascending steps topped by spheres and a sweeping vermilion ribbon",
   "2027-growth-plan-lead-signal": "Interlocked vermilion links representing a connected search, website and CRM measurement system",
+  "service-pages-beyond-brand-search": "A vermilion magnifying glass holding a chrome sphere",
 };
 
 const insightSrc: Record<string, string> = {
   "2027-growth-plan-lead-signal": "/assets/services/crm-and-automation.jpg",
+  "service-pages-beyond-brand-search": "/assets/services/seo-and-ai-search.jpg",
 };
 
 export const serviceImg = (slug: string, title: string): Img => ({
