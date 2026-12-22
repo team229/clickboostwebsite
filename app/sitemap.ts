@@ -4,7 +4,7 @@ export const dynamic = "force-static";
 import { services, site } from "@/lib/content";
 import { getInsights } from "@/lib/insights";
 
-const contentUpdated = new Date("2026-12-21");
+const contentUpdated = new Date("2026-12-22");
 const legalUpdated = new Date("2026-11-16");
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -21,7 +21,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
 
   const servicePages: MetadataRoute.Sitemap = services.map((s) => ({
     url: `${site.url}/${s.slug}/`,
-    lastModified: contentUpdated,
+    lastModified: ["ppc", "crm-development"].includes(s.slug) ? contentUpdated : legalUpdated,
     changeFrequency: "monthly",
     priority: 0.8,
   }));

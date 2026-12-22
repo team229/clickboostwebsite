@@ -98,6 +98,29 @@
       "metaTitle": "PPC Management & Google Ads Services",
       "metaDescription": "PPC management across Google, Meta, YouTube and LinkedIn — campaign strategy, landing pages and tracking built to turn ad spend into revenue.",
       "position": "50% 80%",
+      "sections": [
+        {
+          "eyebrow": "Fit check",
+          "title": "Is paid search right for your business right now?",
+          "body": "Paid media works best when people already search for what you sell and your offer is clear enough to judge from a landing page. If buyers describe the problem in their own words, we can usually find those searches and test whether they turn into enquiries. If nobody is searching for the service yet, we will tell you before you spend.",
+          "bullets": [
+            "You can describe the customer and the problem you solve in one sentence.",
+            "Your team can follow up on a new enquiry within a day.",
+            "You have a budget you can test for a couple of months before judging results."
+          ]
+        },
+        {
+          "eyebrow": "How we work",
+          "title": "What does a PPC engagement actually include?",
+          "body": "We start with your best-selling service instead of spreading budget across every platform. Campaign structure, ad copy, landing pages and tracking are handled together, because a change in one affects the others. Each month we review search terms, wasted spend and the enquiries that came from paid traffic, then move budget toward what produced conversations.",
+          "bullets": [
+            "A short audit of your account, or a new build from scratch.",
+            "One landing page per major campaign, matched to the ad promise.",
+            "Conversion tracking that records completed enquiries, not just clicks.",
+            "A monthly review comparing conversations and cost per enquiry by campaign."
+          ]
+        }
+      ],
       "compare": {
         "title": "Google Ads versus Meta Ads",
         "lead": "The platform matters less than the strategy behind it. This is how we decide where your budget should sit.",
@@ -437,6 +460,29 @@
       "metaTitle": "Custom CRM Development & Integration",
       "metaDescription": "CRM configuration and custom builds around your real sales process: pipelines, lead routing, automation, integrations and clean data migration.",
       "position": "80% 60%",
+      "sections": [
+        {
+          "eyebrow": "Fit check",
+          "title": "Do you need a new CRM, or a better-run one?",
+          "body": "Most teams we meet do not need to replace their CRM. They need the stages, fields and follow-up rules to match how they actually sell, and someone to make the system easy to use every day. If your current tool can be configured to do that, we will say so. A new platform is only recommended when the old one genuinely cannot support your process.",
+          "bullets": [
+            "Leads live in more than one place: inboxes, spreadsheets and chat threads.",
+            "Nobody is sure who owns the next step on a new enquiry.",
+            "Reports take an afternoon to assemble, or arrive too late to act on."
+          ]
+        },
+        {
+          "eyebrow": "What to expect",
+          "title": "What does a CRM project include, and who owns the result?",
+          "body": "A typical project starts by mapping your sales stages and the handful of fields your team will actually keep up to date. We configure or build the pipeline, set up routing and reminders, connect your website forms, email and calendar, and migrate existing data with duplicates removed. Then we train the people who use it daily and leave documentation behind.",
+          "bullets": [
+            "Pipeline, lead capture, routing and follow-up tasks in one place.",
+            "Two-way sync with the tools your team already works in.",
+            "Clean migration from spreadsheets or your previous system.",
+            "Your account, your data and any custom code stay in your name."
+          ]
+        }
+      ],
       "compare": {
         "title": "Configure or build?",
         "lead": "An honest comparison before anyone quotes you for the bigger project.",

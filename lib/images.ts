@@ -29,12 +29,14 @@ const alts: Record<string, string> = {
   "2027-growth-plan-lead-signal": "Interlocked vermilion links representing a connected search, website and CRM measurement system",
   "service-pages-beyond-brand-search": "A vermilion magnifying glass holding a chrome sphere",
   "what-ai-assistants-say-about-your-business": "A vermilion magnifying glass holding a chrome sphere",
+  "clicks-but-few-enquiries": "Ascending cream bars with a vermilion peak and a chrome sphere on top",
 };
 
 const insightSrc: Record<string, string> = {
   "2027-growth-plan-lead-signal": "/assets/services/crm-and-automation.jpg",
   "service-pages-beyond-brand-search": "/assets/services/seo-and-ai-search.jpg",
   "what-ai-assistants-say-about-your-business": "/assets/services/seo-and-ai-search.jpg",
+  "clicks-but-few-enquiries": "/assets/services/paid-media.jpg",
 };
 
 export const serviceImg = (slug: string, title: string): Img => ({
