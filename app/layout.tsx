@@ -12,7 +12,7 @@ const head = Manrope({ subsets: ["latin"], variable: "--head", display: "swap" }
 export const metadata: Metadata = {
   metadataBase: new URL(site.url),
   title: {
-    default: "ClickBoostMedia.: Built to stand out. Designed to grow.",
+    default: "ClickBoost Media | AI SEO, PPC & Web Development Agency",
     template: "%s | ClickBoostMedia.",
   },
   description:
@@ -34,7 +34,7 @@ export const metadata: Metadata = {
     siteName: site.name,
     locale: "en_US",
     url: site.url,
-    title: "ClickBoostMedia.: Built to stand out. Designed to grow.",
+    title: "ClickBoost Media | AI SEO, PPC & Web Development Agency",
     description:
       "An independent digital growth agency connecting strategy, creativity and technology across strategy, search, social, web and apps.",
     images: [{ url: "/og-image.png", width: 1200, height: 630, alt: "ClickBoostMedia" }],
