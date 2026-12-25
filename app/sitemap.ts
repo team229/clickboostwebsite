@@ -4,7 +4,7 @@ export const dynamic = "force-static";
 import { services, site } from "@/lib/content";
 import { getInsights } from "@/lib/insights";
 
-const contentUpdated = new Date("2026-12-24");
+const contentUpdated = new Date("2026-12-25");
 const legalUpdated = new Date("2026-11-16");
 
 export default function sitemap(): MetadataRoute.Sitemap {
