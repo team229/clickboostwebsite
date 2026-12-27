@@ -73,7 +73,7 @@ export function Footer() {
             <Link href="/terms/" style={{ marginRight: 20, display: "inline" }}>
               Terms
             </Link>
-            <Link href="/sitemap.xml" style={{ display: "inline" }}>
+            <Link href="/sitemap.xml" prefetch={false} style={{ display: "inline" }}>
               Sitemap
             </Link>
           </span>
