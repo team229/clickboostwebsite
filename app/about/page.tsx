@@ -9,9 +9,10 @@ import { IMG } from "@/lib/images";
 import { principles } from "@/lib/content";
 import { breadcrumbLd, graph, organizationLd, pageMeta, webPageLd, websiteLd } from "@/lib/seo";
 
-const title = "About us";
+const title = { absolute: "About ClickBoostMedia | Digital growth agency, Birmingham AL" };
 const description =
-  "An independent digital growth agency in Birmingham, Alabama, with delivery teams across the US and India. Strategy, creativity and technology under one roof.";
+  "Meet ClickBoostMedia, an independent digital growth agency in Birmingham, Alabama, with a delivery team in New Delhi. See how we work and where to start.";
+const metaTitle = "About ClickBoostMedia";
 
 export const metadata: Metadata = pageMeta({
   title,
@@ -26,7 +27,7 @@ export default function About() {
         data={graph(
           organizationLd(),
           websiteLd(),
-          webPageLd({ path: "/about/", title, description }),
+          webPageLd({ path: "/about/", title: metaTitle, description }),
           breadcrumbLd([
             { name: "Home", path: "/" },
             { name: "About us", path: "/about/" },
@@ -133,6 +134,34 @@ export default function About() {
             </Link>
           </div>
         </div>
+      </section>
+
+      <section className="wrap" style={{ padding: "0 32px 72px" }}>
+        <div className="eyebrow">Where to start</div>
+        <h2 className="h2" style={{ marginBottom: 16 }}>
+          Start with the problem you need solved.
+        </h2>
+        <p className="lead" style={{ maxWidth: 720, marginBottom: 40 }}>
+          Most relationships begin with one clearly scoped piece of work. These are the four services buyers ask about
+          most often — choose the one closest to what is not working today.
+        </p>
+        {[
+          ['ai-seo', 'AI SEO optimization', 'Rankings, traffic and revenue — not just promises.'],
+          ['ppc', 'PPC & paid media', 'Make every advertising dollar work harder.'],
+          ['web-development', 'Websites & web development', 'Experiences that turn interest into action.'],
+          ['social-media', 'Social media & creative', 'Give people a reason to pay attention.'],
+        ].map(([slug, name, tagline], i) => (
+          <Link key={slug} href={`/${slug}/`} className="row">
+            <span>0{i + 1}</span>
+            <h3>{name}</h3>
+            <p>{tagline}</p>
+            <Arrow />
+          </Link>
+        ))}
+        <p className="lead" style={{ marginTop: 32 }}>
+          Not sure which fits? See the full <Link href="/services/">services overview</Link>, compare{' '}
+          <Link href="/pricing/">pricing</Link> or <Link href="/contact/">tell us what you are working on</Link>.
+        </p>
       </section>
 
       <CtaBand

@@ -4,7 +4,7 @@ export const dynamic = "force-static";
 import { services, site } from "@/lib/content";
 import { getInsights } from "@/lib/insights";
 
-const contentUpdated = new Date("2026-12-29");
+const contentUpdated = new Date("2026-12-30");
 const legalUpdated = new Date("2026-11-16");
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -14,14 +14,16 @@ export default function sitemap(): MetadataRoute.Sitemap {
     { url: `${site.url}/services/`, lastModified: legalUpdated, changeFrequency: "monthly", priority: 0.9 },
     { url: `${site.url}/pricing/`, lastModified: legalUpdated, changeFrequency: "monthly", priority: 0.9 },
     { url: `${site.url}/case-studies/`, lastModified: legalUpdated, changeFrequency: "monthly", priority: 0.8 },
-    { url: `${site.url}/about/`, lastModified: legalUpdated, changeFrequency: "yearly", priority: 0.7 },
+    { url: `${site.url}/about/`, lastModified: contentUpdated, changeFrequency: "yearly", priority: 0.7 },
     { url: `${site.url}/contact/`, lastModified: contentUpdated, changeFrequency: "yearly", priority: 0.8 },
     { url: `${site.url}/blogs/`, lastModified: contentUpdated, changeFrequency: "weekly", priority: 0.7 },
   ];
 
   const servicePages: MetadataRoute.Sitemap = services.map((s) => ({
     url: `${site.url}/${s.slug}/`,
-    lastModified: ["ppc", "crm-development", "ai-seo"].includes(s.slug) ? contentUpdated : legalUpdated,
+    lastModified: ["ppc", "crm-development", "ai-seo", "web-development", "social-media"].includes(s.slug)
+      ? contentUpdated
+      : legalUpdated,
     changeFrequency: "monthly",
     priority: 0.8,
   }));
