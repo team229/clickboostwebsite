@@ -37,6 +37,7 @@ const alts: Record<string, string> = {
   "january-campaign-tracking-checklist": "Ascending cream bars with a vermilion peak and a chrome sphere on top",
   "first-90-days-2027-growth-roadmap": "A browser window rendered in cream and vermilion",
   "january-buyers-about-page-checklist": "A browser window rendered in cream and vermilion",
+  "app-or-mobile-website-2027-decision": "A browser window rendered in cream and vermilion",
 };
 
 const insightSrc: Record<string, string> = {
@@ -51,6 +52,7 @@ const insightSrc: Record<string, string> = {
   "january-campaign-tracking-checklist": "/assets/services/paid-media.jpg",
   "first-90-days-2027-growth-roadmap": "/assets/services/websites-and-apps.jpg",
   "january-buyers-about-page-checklist": "/assets/services/websites-and-apps.jpg",
+  "app-or-mobile-website-2027-decision": "/assets/services/websites-and-apps.jpg",
 };
 
 export const serviceImg = (slug: string, title: string): Img => ({
