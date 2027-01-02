@@ -6,7 +6,7 @@ excerpt: >-
   social teams should work toward one shared goal.
 readTime: 6 min read
 date: '2026-07-30'
-updated: '2026-12-28'
+updated: '2027-01-02'
 image: ''
 relatedServices:
   - ppc
@@ -25,7 +25,7 @@ Channels cannot be compared fairly if each one measures a different event. Choos
 
 ## Give each channel a job
 
-Social can introduce a point of view. Search can capture intent. A website can resolve uncertainty. Email and CRM can nurture a relationship. Make those roles explicit so teams are not judged on the wrong job. A social post may not produce a lead on the day it appears, but it can create familiarity that makes a later search click more likely. Paid campaigns should reinforce the same promises the landing page makes, and the [paid media plan](/ppc/) and the page it sends people to should be reviewed together. The aim is a coherent experience, not identical metrics for every channel.
+[Social media](/social-media/) can introduce a point of view. Search can capture intent. A website can resolve uncertainty. Email and CRM can nurture a relationship. Make those roles explicit so teams are not judged on the wrong job. A social post may not produce a lead on the day it appears, but it can create familiarity that makes a later search click more likely. Paid campaigns should reinforce the same promises the landing page makes, and the [paid media plan](/ppc/) and the page it sends people to should be reviewed together. The aim is a coherent experience, not identical metrics for every channel.
 
 ## Design the handoffs
 
